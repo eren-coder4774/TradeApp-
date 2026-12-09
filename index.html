@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>3D Çakmak Stok & Kâr Takip Paneli</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ÇakmakTakip">
+    <meta name="theme-color" content="#090d16">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#0284c7',
+                            600: '#0284c7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+                    }
+        .glass {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-12 antialiased selection:bg-cyan-500 selection:text-white">
+
+    <!-- TOP HEADER WITH HAMBURGER MENU -->
+    <header class="sticky top-0 z-40 glass border-b border-slate-800 px-4 py-3 shadow-xl">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 active:scale-95 transition">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <div class="p-1.5 bg-gradient-to-tr from-amber-500 to-rose-500 rounded-lg text-white">
+                        <i data-lucide="flame" class="w-4 h-4 fill-current"></i>
+                    </div>
+                    <div>
+                        <h1 id="page-title" class="font-extrabold text-sm text-white">Ana Sayfa</h1>
+                        <p class="text-[10px] text-slate-400" id="header-subtitle-text">220 Stok • Kasa Takibi</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <span id="header-stock-badge" class="text-[11px] font-black px-2 py-1 bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-lg">
+                    220 Stok
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- SIDEBAR DRAWER MENU -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden transition-opacity"></div>
+    <aside id="sidebar-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-64 bg-slate-900 border-r border-slate-800 p-4 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between">
+        <div class="space-y-6">
+            <!-- Sidebar Header -->
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 bg-amber-500 rounded-xl text-slate-950 font-black text-xs">3D</div>
+                    <div>
+                        <h2 class="font-bold text-sm text-white">Çakmak Kasa</h2>
+                        <p class="text-[10px] text-slate-400">Mobil Yönetim Panel</p>
+                    </div>
+                </div>
+                <button onclick="window.toggleSidebar(false)" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-1.5">
+                <button onclick="window.switchView('home')" id="nav-home" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 transition">
+                    <i data-lucide="home" class="w-4 h-4"></i> Ana Sayfa & Hızlı Satış
+                </button>
+                <button onclick="window.switchView('stock')" id="nav-stock" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+                    <i data-lucide="boxes" class="w-4 h-4"></i> Model Stok Yönetimi
+                </button>
+                <button onclick="window.switchView('history')" id="nav-history" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+                    <i data-lucide="history" class="w-4 h-4"></i> Satış Geçmişi & İptal
+                </button>
+                <button onclick="window.switchView('settings')" id="nav-settings" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+                    <i data-lucide="settings" class="w-4 h-4"></i> Ayarlar & Veri Sıfırla
+                </button>
+            </nav>
+        </div>
+
+        <div class="space-y-2 pt-4 border-t border-slate-800">
+            <button data-reset-btn="1" onclick="window.requestResetAll(this)" class="w-full py-2 bg-rose-950/80 hover:bg-rose-900 border border-rose-800/80 text-rose-300 font-bold text-xs rounded-xl flex items-center justify-center gap-2">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Tüm Verileri Sıfırla
+            </button>
+            <p class="text-[9px] text-center text-slate-500">Offline Çalışır • Veriler Tel'de Saklanır</p>
+        </div>
+    </aside>
+
+    <main class="max-w-md mx-auto px-3 mt-3">
+
+        <!-- ================= VIEW 1: ANA SAYFA & HIZLI SATIŞ ================= -->
+        <div id="view-home" class="space-y-4">
+            
+            <!-- KASA METRİKLERİ -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <!-- Ciro -->
+                <div class="glass p-3.5 rounded-2xl border border-slate-800">
+                    <div class="text-[10px] font-bold text-slate-400 mb-1 flex justify-between items-center">
+                        <span>TOPLAM CİRO</span>
+                        <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    </div>
+                    <div class="text-2xl font-black text-emerald-400" id="stat-ciro">0 TL</div>
+                    <div class="mt-1 text-[10px] text-slate-400 flex justify-between border-t border-slate-800/80 pt-1">
+                        <span>💳 <span id="stat-iban">0 TL</span></span>
+                        <span>💵 <span id="stat-nakit">0 TL</span></span>
+                    </div>
+                </div>
+
+                <!-- Net Kar -->
+                <div class="glass p-3.5 rounded-2xl border border-slate-800">
+                    <div class="text-[10px] font-bold text-slate-400 mb-1 flex justify-between items-center">
+                        <span>NET KÂR</span>
+                        <span id="stat-roi" class="text-[9px] font-bold px-1 bg-cyan-950 text-cyan-300 rounded border border-cyan-800">ROI %0</span>
+                    </div>
+                    <div class="text-2xl font-black text-cyan-300" id="stat-net-kar">-4.400 TL</div>
+                    <div class="mt-1 text-[10px] text-slate-400 flex justify-between border-t border-slate-800/80 pt-1">
+                        <span>Sermaye:</span>
+                        <span class="font-bold text-white" id="stat-sermaye">4.400 TL</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AMORTİ İLERLEME -->
+            <div class="glass p-3 rounded-2xl border border-slate-800 space-y-1.5">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="font-bold text-slate-300 flex items-center gap-1 text-[11px]">
+                        <i data-lucide="target" class="w-3.5 h-3.5 text-purple-400"></i> Sermaye Amorti Durumu
+                    </span>
+                    <span id="amorti-text" class="font-extrabold text-[10px] text-amber-400">0 / 74 Adet</span>
+                </div>
+                <div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
+                    <div id="amorti-bar" class="bg-gradient-to-r from-purple-500 to-emerald-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- HIZLI SATIŞ KARTLARI (DÜZELTİLMİŞ & HİZALANMIŞ YENİ DÜZEN) -->
+            <div class="glass p-3.5 rounded-2xl border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h3 class="font-extrabold text-xs text-white flex items-center gap-1.5">
+                        <i data-lucide="zap" class="w-4 h-4 text-amber-400 fill-amber-400"></i> Hızlı Satış Butonları
+                    </h3>
+                    <span class="text-[10px] text-slate-400">Teslimatta Tek Tıkla Bas</span>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2.5">
+                    
+                    <!-- 1 ADET TEKLİ -->
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] font-bold text-amber-400 uppercase">1 Adet Tekli</div>
+                            <div class="text-xl font-black text-white">75 TL</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="window.quickSale(1, 75, 'IBAN')" class="px-3 py-2 bg-cyan-950 hover:bg-cyan-900 border border-cyan-800 text-cyan-300 rounded-xl font-bold text-xs active:scale-95 transition flex items-center gap-1">
+                                💳 IBAN
+                            </button>
+                            <button onclick="window.quickSale(1, 75, 'NAKİT')" class="px-3 py-2 bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 rounded-xl font-bold text-xs active:scale-95 transition flex items-center gap-1">
+                                💵 Nakit
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2 ADET İKİLİ -->
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] font-bold text-emerald-400 uppercase">2 Adet İkili Paket</div>
+                            <div class="text-xl font-black text-white">130 TL</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="window.quickSale(2, 130, 'IBAN')" class="px-3 py-2 bg-cyan-950 hover:bg-cyan-900 border border-cyan-800 text-cyan-300 rounded-xl font-bold text-xs active:scale-95 transition flex items-center gap-1">
+                                💳 IBAN
+                            </button>
+                            <button onclick="window.quickSale(2, 130, 'NAKİT')" class="px-3 py-2 bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 rounded-xl font-bold text-xs active:scale-95 transition flex items-center gap-1">
+                                💵 Nakit
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3 ADET KAMPANYA -->
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] font-bold text-purple-400 uppercase">3 Adet Set</div>
+                            <div class="text-xl font-black text-white">205 TL</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="window.quickSale(3, 205, 'IBAN')" class="px-3 py-2 bg-cyan-950 hover:bg-cyan-900 border border-cyan-800 text-cyan-300 rounded-xl font-bold text-xs active:scale-95 transition flex items-center gap-1">
+                                💳 IBAN
+                            </button>
+                            <button onclick="window.quickSale(3, 205, 'NAKİT')" class="px-3 py-2 bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 rounded-xl font-bold text-xs active:scale-95 transition flex items-center gap-1">
+                                💵 Nakit
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4 ADET (TEK 200 TL BANKNOT) -->
+                    <div class="bg-slate-900/90 border border-purple-500/30 rounded-xl p-3 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] font-bold text-rose-400 uppercase">4 Adet Paket</div>
+                            <div class="text-xl font-black text-white">260 TL</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="window.quickSale(4, 260, 'IBAN')" class="px-3 py-2 bg-cyan-950 hover:bg-cyan-900 border border-cyan-800 text-cyan-300 rounded-xl font-bold text-xs active:scale-95 transition flex items-center gap-1">
+                                💳 IBAN
+                            </button>
+                            <button onclick="window.quickSale(4, 260, 'NAKİT')" class="px-3 py-2 bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 rounded-xl font-bold text-xs active:scale-95 transition flex items-center gap-1">
+                                💵 Nakit
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ÖZEL SATIŞ KAYDI FORMU -->
+            <div class="glass p-3.5 rounded-2xl border border-slate-800 space-y-3">
+                <h3 class="font-bold text-xs text-white flex items-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-cyan-400"></i> Farklı Fiyat / Karakter Satışı
+                </h3>
+                <form onsubmit="handleCustomSale(event)" class="space-y-2.5">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-400 mb-1">MODEL SEÇ</label>
+                            <select id="custom-char-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs text-white">
+                                <!-- JS Populated -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-400 mb-1">ÖDEME KANAL</label>
+                            <select id="custom-payment-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs text-white">
+                                <option value="IBAN">💳 IBAN</option>
+                                <option value="NAKİT">💵 Nakit</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-400 mb-1">SATILAN ADET</label>
+                            <input type="number" id="custom-qty" min="1" value="1" required class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs font-bold text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-400 mb-1">TOPLAM FİYAT (TL)</label>
+                            <input type="number" id="custom-price" min="0" value="75" required class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2 text-xs font-bold text-emerald-400">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 font-bold text-xs text-white rounded-xl active:scale-95 transition">
+                        Özel Satışı Kasaya Ekle
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- ================= VIEW 2: STOK YÖNETİMİ ================= -->
+        <div id="view-stock" class="space-y-3 hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="font-extrabold text-sm text-white">Model Stok Takibi</h2>
+                    <p class="text-[10px] text-slate-400">Karakter bazlı stok sayılarını güncelle</p>
+                </div>
+                <button onclick="openCharModal()" class="px-3 py-1.5 bg-amber-500 text-slate-950 font-black text-xs rounded-xl flex items-center gap-1 active:scale-95 transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Yeni Model
+                </button>
+            </div>
+
+            <!-- Stok Arama -->
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+                <input type="text" id="stock-search" oninput="renderStockGrid()" placeholder="Model ara (Gumball, Stitch...)" class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
+            </div>
+
+            <!-- Stok Kartları Izgarası -->
+            <div id="stock-grid" class="grid grid-cols-2 gap-2.5 max-h-[70vh] overflow-y-auto pb-4">
+                <!-- JS Render -->
+            </div>
+        </div>
+
+        <!-- ================= VIEW 3: SATIŞ GEÇMİŞİ ================= -->
+        <div id="view-history" class="space-y-3 hidden">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div>
+                    <h2 class="font-extrabold text-sm text-white">Satış Geçmişi</h2>
+                    <p class="text-[10px] text-slate-400">Kaydedilen tüm teslimatlar</p>
+                </div>
+                <span id="history-count" class="text-xs font-mono font-bold bg-slate-800 px-2 py-1 rounded-lg text-cyan-300">0 Satış</span>
+            </div>
+
+            <div id="history-container" class="space-y-2 max-h-[75vh] overflow-y-auto pb-4">
+                <!-- JS Render -->
+            </div>
+        </div>
+
+        <!-- ================= VIEW 4: AYARLAR & SIFIRLA ================= -->
+        <div id="view-settings" class="space-y-4 hidden">
+            <div class="glass p-4 rounded-2xl border border-slate-800 space-y-3">
+                <h3 class="font-extrabold text-sm text-white border-b border-slate-800 pb-2">Sermaye & Finans Ayarları</h3>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 mb-1">TOPLAM SERMAYE MALİYETİ (TL)</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="setting-sermaye" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                        <button onclick="window.updateSermayeSetting()" class="px-3 py-2 bg-cyan-600 text-white font-bold text-xs rounded-xl">Kaydet</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass p-4 rounded-2xl border border-rose-900/50 space-y-3">
+                <h3 class="font-extrabold text-sm text-rose-400 border-b border-rose-950 pb-2">Veri Sıfırlama</h3>
+                <p class="text-xs text-slate-400">Satış geçmişini ve stokları tamamen temizlemek için aşağıdaki butonu kullanabilirsin.</p>
+                <button data-reset-btn="1" onclick="window.requestResetAll(this)" class="w-full py-3 bg-rose-950 hover:bg-rose-900 border border-rose-800 text-rose-300 font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 active:scale-95 transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Tüm Verileri ve Kasayı Sıfırla
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ÖZEL ONAY MODALI (CONFIRM YERİNE ÖZEL HTML DIALOG) -->
+    <div id="confirm-modal" style="display: none;" class="fixed inset-0 z-[999] bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="glass max-w-xs w-full p-4 rounded-2xl border border-rose-500/40 space-y-3 shadow-2xl text-center">
+            <div class="w-10 h-10 bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-full flex items-center justify-center mx-auto">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <h3 id="confirm-modal-title" class="font-extrabold text-sm text-white">İşlem Onayı</h3>
+            <p id="confirm-modal-msg" class="text-xs text-slate-300 leading-relaxed">Bu işlemi gerçekleştirmek istediğinize emin misiniz?</p>
+            <div class="flex gap-2 pt-2">
+                <button onclick="window.closeConfirmModal()" class="flex-1 py-2.5 bg-slate-800 text-slate-300 font-bold text-xs rounded-xl active:scale-95 transition">
+                    İptal
+                </button>
+                <button id="modal-confirm-btn" onclick="window.executeConfirmAction()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl active:scale-95 transition">
+                    Evet, Sil
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: MODEL EKLE -->
+    <div id="char-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass max-w-xs w-full p-4 rounded-2xl border border-slate-700 space-y-3">
+            <h3 class="font-bold text-sm text-white">Yeni Karakter Ekle</h3>
+            <input type="text" id="new-char-name" placeholder="Model Adı (Örn: Kuromi)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            <input type="number" id="new-char-stock" value="10" placeholder="Stok Adedi" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeCharModal()" class="px-3 py-1.5 bg-slate-800 text-slate-300 text-xs rounded-xl">İptal</button>
+                <button onclick="saveNewChar()" class="px-3 py-1.5 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PWA ANA EKRANA EKLE -->
+    <div id="install-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass max-w-xs w-full p-4 rounded-2xl border border-cyan-800 space-y-3">
+            <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                <i data-lucide="smartphone" class="w-4 h-4 text-cyan-400"></i> Uygulamayı Telefona Ekle
+            </h3>
+            <div class="text-xs text-slate-300 space-y-2">
+                <p><strong>iOS (Safari):</strong> Alt menüdeki "Paylaş" ikonuna basıp "Ana Ekrana Ekle"yi seç.</p>
+                <p><strong>Android (Chrome):</strong> Üç noktaya (⋮) tıklayıp "Ana Ekrana Ekle" seçeneğine bas.</p>
+            </div>
+            <button onclick="closeInstallModal()" class="w-full py-2 bg-cyan-600 font-bold text-xs text-white rounded-xl">Tamam</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        const DEFAULT_CHARACTERS = [
+            { id: 'gumball', name: 'Gumball', stock: 18, icon: '🐱' },
+            { id: 'darwin', name: 'Darwin', stock: 16, icon: '🐟' },
+            { id: 'hello-kitty', name: 'Hello Kitty', stock: 20, icon: '🎀' },
+            { id: 'stitch', name: 'Stitch', stock: 24, icon: '👾' },
+            { id: 'patrick', name: 'Patrick', stock: 15, icon: '⭐' },
+            { id: 'sungerbob', name: 'SüngerBob', stock: 18, icon: '🧽' },
+            { id: 'garfield', name: 'Garfield', stock: 15, icon: '🐈' },
+            { id: 'pikachu', name: 'Pikachu', stock: 14, icon: '⚡' },
+            { id: 'batman', name: 'Batman', stock: 12, icon: '🦇' },
+            { id: 'spiderman', name: 'Spider-Man', stock: 14, icon: '🕷️' },
+            { id: 'hulk', name: 'Hulk', stock: 10, icon: '🟢' },
+            { id: 'siyah-kedi', name: 'Siyah Kedi', stock: 10, icon: '⬛' },
+            { id: 'deadpool', name: 'Deadpool', stock: 15, icon: '⚔️' },
+            { id: 'minion', name: 'Minion', stock: 15, icon: '🍌' },
+            { id: 'iron-man', name: 'Iron Man', stock: 15, icon: '🤖' },
+            { id: 'tom', name: 'Tom', stock: 15, icon: '🐭' },
+            { id: 'winnie-the-pooh', name: 'Winnie the Pooh', stock: 15, icon: '🍯' },
+            { id: 'daffy-duck', name: 'Daffy Duck', stock: 15, icon: '🦆' },
+            { id: 'venom', name: 'Venom', stock: 15, icon: '🖤' },
+            { id: 'hayalet', name: 'Hayalet', stock: 15, icon: '👻' }
+        ];
+
+        let state = {
+            sermaye: 4400,
+            initialStock: 220,
+            characters: JSON.parse(JSON.stringify(DEFAULT_CHARACTERS)),
+            sales: []
+        };
+
+        let pendingAction = null;
+
+        function loadState() {
+            let saved = null;
+            try {
+                saved = localStorage.getItem('cakmak_pwa_v4');
+            } catch (e) {}
+            if (saved) {
+                try { 
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === 'object') {
+                        state = parsed;
+                        if (!Array.isArray(state.characters)) {
+                            state.characters = JSON.parse(JSON.stringify(DEFAULT_CHARACTERS));
+                        } else {
+                            DEFAULT_CHARACTERS.forEach(defChar => {
+                                const exists = state.characters.some(
+                                    c => c.id === defChar.id || c.name.toLowerCase() === defChar.name.toLowerCase()
+                                );
+                                if (!exists) {
+                                    state.characters.push({ ...defChar });
+                                }
+                            });
+                        }
+                    }
+                } catch (e) {}
+            }
+            updateUI();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('cakmak_pwa_v4', JSON.stringify(state));
+            } catch (e) {}
+            updateUI();
+        }
+
+        function updateUI() {
+            const satilanAdet = (state.sales || []).reduce((a, b) => a + (b.qty || 0), 0);
+            const kalanStok = (state.initialStock || 220) - satilanAdet;
+            const ciro = (state.sales || []).reduce((a, b) => a + (b.total || 0), 0);
+            const ibanCiro = (state.sales || []).filter(s => s.payment === 'IBAN').reduce((a, b) => a + (b.total || 0), 0);
+            const nakitCiro = (state.sales || []).filter(s => s.payment === 'NAKİT').reduce((a, b) => a + (b.total || 0), 0);
+
+            const netKar = ciro - state.sermaye;
+            const roi = state.sermaye > 0 ? ((netKar / state.sermaye) * 100).toFixed(0) : 0;
+
+            document.getElementById('header-stock-badge').innerText = `${kalanStok} Stok Kalan`;
+            const subTitleEl = document.getElementById('header-subtitle-text');
+            if (subTitleEl) subTitleEl.innerText = `${kalanStok} Stok • Kasa Takibi`;
+            document.getElementById('stat-ciro').innerText = ciro.toLocaleString('tr-TR') + ' TL';
+            document.getElementById('stat-iban').innerText = ibanCiro.toLocaleString('tr-TR') + ' TL';
+            document.getElementById('stat-nakit').innerText = nakitCiro.toLocaleString('tr-TR') + ' TL';
+
+            const karEl = document.getElementById('stat-net-kar');
+            karEl.innerText = (netKar >= 0 ? '+' : '') + netKar.toLocaleString('tr-TR') + ' TL';
+            karEl.className = `text-2xl font-black ${netKar >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+            document.getElementById('stat-roi').innerText = `ROI %${roi}`;
+            document.getElementById('stat-sermaye').innerText = state.sermaye.toLocaleString('tr-TR') + ' TL';
+            document.getElementById('setting-sermaye').value = state.sermaye;
+
+            const targetAmorti = Math.ceil(state.sermaye / 60);
+            document.getElementById('amorti-text').innerText = `${satilanAdet} / ${targetAmorti} Adet Satıldı`;
+            document.getElementById('amorti-bar').style.width = Math.min(100, Math.round((satilanAdet / targetAmorti) * 100)) + '%';
+
+            populateCharDropdown();
+            renderStockGrid();
+            renderHistory();
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        // --- BULLETPROOF 2-STEP INLINE DELETE & RESET (NO MODAL BLOCKING) ---
+        let armedDeleteId = null;
+        let armedDeleteTimer = null;
+        let armedReset = false;
+        let armedResetTimer = null;
+
+        window.openConfirmModal = function() {};
+        window.closeConfirmModal = function() {};
+        window.executeConfirmAction = function() {};
+
+        window.requestDeleteSale = function(id, btnEl) {
+            const targetId = String(id);
+            if (armedDeleteId !== targetId) {
+                armedDeleteId = targetId;
+                clearTimeout(armedDeleteTimer);
+                if (btnEl) {
+                    btnEl.innerHTML = '<span class="text-[10px] font-extrabold text-white bg-rose-600 px-2 py-1 rounded-md">Sil?</span>';
+                }
+                armedDeleteTimer = setTimeout(function() {
+                    armedDeleteId = null;
+                    renderHistory();
+                }, 3500);
+                return;
+            }
+
+            clearTimeout(armedDeleteTimer);
+            armedDeleteId = null;
+
+            const saleIndex = (state.sales || []).findIndex((s, idx) => String(s.id ?? idx) === targetId);
+            if (saleIndex === -1) return;
+            const sale = state.sales[saleIndex];
+
+            if (sale.charName && sale.charName !== 'Genel Stok') {
+                const char = (state.characters || []).find(c => c.name === sale.charName);
+                if (char) char.stock += (Number(sale.qty) || 0);
+            }
+            state.sales.splice(saleIndex, 1);
+            saveState();
+        };
+
+        window.requestResetAll = function(btnEl) {
+            if (!armedReset) {
+                armedReset = true;
+                clearTimeout(armedResetTimer);
+                document.querySelectorAll('[data-reset-btn]').forEach(function(b) {
+                    b.dataset.origHtml = b.innerHTML;
+                    b.innerHTML = '⚠️ Emin misin? Tekrar Bas Sıfırla';
+                    b.classList.add('bg-rose-600', 'text-white');
+                });
+                armedResetTimer = setTimeout(function() {
+                    armedReset = false;
+                    document.querySelectorAll('[data-reset-btn]').forEach(function(b) {
+                        if (b.dataset.origHtml) b.innerHTML = b.dataset.origHtml;
+                        b.classList.remove('bg-rose-600', 'text-white');
+                    });
+                }, 4000);
+                return;
+            }
+
+            clearTimeout(armedResetTimer);
+            armedReset = false;
+            document.querySelectorAll('[data-reset-btn]').forEach(function(b) {
+                if (b.dataset.origHtml) b.innerHTML = b.dataset.origHtml;
+                b.classList.remove('bg-rose-600', 'text-white');
+            });
+
+            try {
+                localStorage.removeItem('cakmak_pwa_v4');
+            } catch (e) {}
+            state = {
+                sermaye: 4400,
+                initialStock: 220,
+                characters: JSON.parse(JSON.stringify(DEFAULT_CHARACTERS)),
+                sales: []
+            };
+            saveState();
+            window.toggleSidebar(false);
+            window.switchView('home');
+        };
+
+        // --- GLOBAL EXPORTS FOR INLINE ONCLICK HANDLERS ---
+        window.switchView = function(viewName) {
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-stock').classList.add('hidden');
+            document.getElementById('view-history').classList.add('hidden');
+            document.getElementById('view-settings').classList.add('hidden');
+
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            const titleMap = { home: 'Ana Sayfa', stock: 'Stok Yönetimi', history: 'Satış Geçmişi', settings: 'Ayarlar' };
+            document.getElementById('page-title').innerText = titleMap[viewName];
+
+            window.toggleSidebar(false);
+        };
+
+        window.toggleSidebar = function(forceState) {
+            const drawer = document.getElementById('sidebar-drawer');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const isOpen = !drawer.classList.contains('-translate-x-full');
+            const shouldOpen = forceState !== undefined ? forceState : !isOpen;
+
+            if (shouldOpen) {
+                drawer.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                drawer.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        };
+
+        window.quickSale = function(qty, price, payment) {
+            const charName = document.getElementById('custom-char-select').value || 'Genel Stok';
+            
+            if (charName !== 'Genel Stok') {
+                const char = state.characters.find(c => c.name === charName);
+                if (char && char.stock >= qty) char.stock -= qty;
+            }
+
+            state.sales.unshift({
+                id: Date.now().toString(),
+                date: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                charName: charName,
+                qty: qty,
+                total: price,
+                payment: payment
+            });
+
+            saveState();
+        };
+
+        window.handleCustomSale = function(e) {
+            e.preventDefault();
+            const charName = document.getElementById('custom-char-select').value;
+            const qty = parseInt(document.getElementById('custom-qty').value);
+            const total = parseFloat(document.getElementById('custom-price').value);
+            const payment = document.getElementById('custom-payment-select').value;
+
+            if (charName !== 'Genel Stok') {
+                const char = state.characters.find(c => c.name === charName);
+                if (char) char.stock = Math.max(0, char.stock - qty);
+            }
+
+            state.sales.unshift({
+                id: Date.now().toString(),
+                date: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                charName: charName,
+                qty: qty,
+                total: total,
+                payment: payment
+            });
+
+            saveState();
+        };
+
+        function renderStockGrid() {
+            const grid = document.getElementById('stock-grid');
+            const query = document.getElementById('stock-search').value.toLowerCase();
+            grid.innerHTML = '';
+
+            const filtered = (state.characters || []).filter(c => c.name.toLowerCase().includes(query));
+
+            filtered.forEach(char => {
+                const card = document.createElement('div');
+                card.className = 'glass p-3 rounded-xl border border-slate-800 flex flex-col justify-between space-y-2';
+                card.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">${char.icon || '🔥'}</span>
+                        <div class="overflow-hidden">
+                            <h4 class="font-extrabold text-xs text-white truncate">${char.name}</h4>
+                            <span class="text-[11px] font-bold text-amber-400">${char.stock} Adet</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-1">
+                        <button onclick="window.updateCharStock('${char.id}', -1)" class="flex-1 py-1 bg-slate-800 text-white font-bold rounded-lg text-xs active:scale-95 transition">-</button>
+                        <button onclick="window.updateCharStock('${char.id}', 1)" class="flex-1 py-1 bg-slate-800 text-white font-bold rounded-lg text-xs active:scale-95 transition">+</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        window.updateCharStock = function(id, delta) {
+            const char = state.characters.find(c => c.id === id);
+            if (char) {
+                char.stock = Math.max(0, char.stock + delta);
+                saveState();
+            }
+        };
+
+        function populateCharDropdown() {
+            const select = document.getElementById('custom-char-select');
+            select.innerHTML = '<option value="Genel Stok">Genel Stok</option>';
+            (state.characters || []).forEach(char => {
+                select.innerHTML += `<option value="${char.name}">${char.name} (${char.stock} adet)</option>`;
+            });
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-container');
+            container.innerHTML = '';
+            document.getElementById('history-count').innerText = `${state.sales.length} Satış`;
+
+            if (!state.sales || state.sales.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">Kayıtlı satış bulunamadı.</div>`;
+                return;
+            }
+
+            state.sales.forEach((sale, idx) => {
+                const saleId = String(sale.id ?? idx);
+                const item = document.createElement('div');
+                item.className = 'glass p-2.5 rounded-xl border border-slate-800 flex items-center justify-between text-xs';
+                item.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] text-slate-500 font-mono">${sale.date}</span>
+                        <div>
+                            <span class="font-bold text-white">${sale.charName}</span>
+                            <span class="text-[10px] text-amber-400 font-bold">(${sale.qty} Adet)</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${sale.payment === 'IBAN' ? 'bg-cyan-950 text-cyan-400 border border-cyan-800' : 'bg-emerald-950 text-emerald-400 border border-emerald-800'}">${sale.payment}</span>
+                        <span class="font-black text-emerald-400 text-xs">${sale.total} TL</span>
+                        <button type="button" onclick="window.requestDeleteSale('${saleId}', this)" class="text-slate-400 hover:text-rose-400 p-2 rounded-lg active:scale-95 transition cursor-pointer">
+                            <i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        window.updateSermayeSetting = function() {
+            const val = parseFloat(document.getElementById('setting-sermaye').value);
+            if (!isNaN(val)) {
+                state.sermaye = val;
+                saveState();
+            }
+        };
+
+        window.openCharModal = function() { document.getElementById('char-modal').classList.remove('hidden'); };
+        window.closeCharModal = function() { document.getElementById('char-modal').classList.add('hidden'); };
+
+        window.saveNewChar = function() {
+            const name = document.getElementById('new-char-name').value.trim();
+            const stock = parseInt(document.getElementById('new-char-stock').value);
+            if (name && !isNaN(stock)) {
+                state.characters.push({ id: Date.now().toString(), name, stock, icon: '🔥' });
+                saveState();
+                window.closeCharModal();
+                document.getElementById('new-char-name').value = '';
+            }
+        };
+
+        window.onload = function() { loadState(); };
+    </script>
+</body>
+</html>
