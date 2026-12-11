@@ -63,14 +63,14 @@
                     </div>
                     <div>
                         <h1 id="page-title" class="font-extrabold text-sm text-white">Ana Sayfa</h1>
-                        <p class="text-[10px] text-slate-400" id="header-subtitle-text">220 Stok • Kasa Takibi</p>
+                        <p class="text-[10px] text-slate-400" id="header-subtitle-text">281 Stok • Kasa Takibi</p>
                     </div>
                 </div>
             </div>
             
             <div class="flex items-center gap-2">
                 <span id="header-stock-badge" class="text-[11px] font-black px-2 py-1 bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-lg">
-                    220 Stok
+                    281 Stok
                 </span>
             </div>
         </div>
@@ -145,10 +145,10 @@
                         <span>NET KÂR</span>
                         <span id="stat-roi" class="text-[9px] font-bold px-1 bg-cyan-950 text-cyan-300 rounded border border-cyan-800">ROI %0</span>
                     </div>
-                    <div class="text-2xl font-black text-cyan-300" id="stat-net-kar">-4.400 TL</div>
+                    <div class="text-2xl font-black text-cyan-300" id="stat-net-kar">-6.080 TL</div>
                     <div class="mt-1 text-[10px] text-slate-400 flex justify-between border-t border-slate-800/80 pt-1">
                         <span>Sermaye:</span>
-                        <span class="font-bold text-white" id="stat-sermaye">4.400 TL</span>
+                        <span class="font-bold text-white" id="stat-sermaye">6.080 TL</span>
                     </div>
                 </div>
             </div>
@@ -236,6 +236,22 @@
                                 💳 IBAN
                             </button>
                             <button onclick="window.quickSale(4, 260, 'NAKİT')" class="px-3 py-2 bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 rounded-xl font-bold text-xs active:scale-95 transition flex items-center gap-1">
+                                💵 Nakit
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- GOLD ASLAN ÖZEL (1 ADET) -->
+                    <div class="bg-slate-900/90 border border-amber-500/40 rounded-xl p-3 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] font-bold text-amber-300 uppercase">🦁 Gold Aslan (1 Adet)</div>
+                            <div class="text-xl font-black text-amber-400">100 TL</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="window.quickSaleAslan('IBAN')" class="px-3 py-2 bg-cyan-950 hover:bg-cyan-900 border border-cyan-800 text-cyan-300 rounded-xl font-bold text-xs active:scale-95 transition flex items-center gap-1">
+                                💳 IBAN
+                            </button>
+                            <button onclick="window.quickSaleAslan('NAKİT')" class="px-3 py-2 bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 rounded-xl font-bold text-xs active:scale-95 transition flex items-center gap-1">
                                 💵 Nakit
                             </button>
                         </div>
@@ -399,7 +415,7 @@
             { id: 'darwin', name: 'Darwin', stock: 16, icon: '🐟' },
             { id: 'hello-kitty', name: 'Hello Kitty', stock: 20, icon: '🎀' },
             { id: 'stitch', name: 'Stitch', stock: 24, icon: '👾' },
-            { id: 'patrick', name: 'Patrick', stock: 15, icon: '⭐' },
+            { id: 'patrick', name: 'Patrick', stock: 25, icon: '⭐' },
             { id: 'sungerbob', name: 'SüngerBob', stock: 18, icon: '🧽' },
             { id: 'garfield', name: 'Garfield', stock: 15, icon: '🐈' },
             { id: 'pikachu', name: 'Pikachu', stock: 14, icon: '⚡' },
@@ -414,12 +430,26 @@
             { id: 'winnie-the-pooh', name: 'Winnie the Pooh', stock: 15, icon: '🍯' },
             { id: 'daffy-duck', name: 'Daffy Duck', stock: 15, icon: '🦆' },
             { id: 'venom', name: 'Venom', stock: 15, icon: '🖤' },
-            { id: 'hayalet', name: 'Hayalet', stock: 15, icon: '👻' }
+            { id: 'hayalet', name: 'Hayalet', stock: 15, icon: '👻' },
+            { id: 'gold-aslan', name: 'Gold Aslan', stock: 11, icon: '🦁' },
+            { id: 'sirin-kiz', name: 'Şirin Kız', stock: 10, icon: '🍄' },
+            { id: 'ayicik', name: 'Pembe Ayıcık', stock: 10, icon: '🧸' },
+            { id: 'sevimli-kedi', name: 'Sevimli Kedi', stock: 10, icon: '😻' },
+            { id: 'kedi-sylvester', name: 'Siyah Beyaz Kedi', stock: 10, icon: '🐈‍⬛' }
+        ];
+
+        const BATCH2_NEW_MODELS = [
+            { id: 'gold-aslan', name: 'Gold Aslan', stock: 11, icon: '🦁' },
+            { id: 'sirin-kiz', name: 'Şirin Kız', stock: 10, icon: '🍄' },
+            { id: 'ayicik', name: 'Pembe Ayıcık', stock: 10, icon: '🧸' },
+            { id: 'sevimli-kedi', name: 'Sevimli Kedi', stock: 10, icon: '😻' },
+            { id: 'kedi-sylvester', name: 'Siyah Beyaz Kedi', stock: 10, icon: '🐈‍⬛' }
         ];
 
         let state = {
-            sermaye: 4400,
-            initialStock: 220,
+            sermaye: 6080,
+            initialStock: 281,
+            batch2Migrated: true,
             characters: JSON.parse(JSON.stringify(DEFAULT_CHARACTERS)),
             sales: []
         };
@@ -448,6 +478,31 @@
                                 }
                             });
                         }
+
+                        if (!state.batch2Migrated) {
+                            state.sermaye = 6080;
+                            state.initialStock = 281;
+                            const patrickChar = state.characters.find(
+                                c => c.id === 'patrick' || c.name.toLowerCase() === 'patrick' || c.name.toLowerCase() === 'patric'
+                            );
+                            if (patrickChar) {
+                                patrickChar.stock = (Number(patrickChar.stock) || 0) + 10;
+                            } else {
+                                state.characters.push({ id: 'patrick', name: 'Patrick', stock: 10, icon: '⭐' });
+                            }
+                            BATCH2_NEW_MODELS.forEach(m => {
+                                const existing = state.characters.find(
+                                    c => c.id === m.id || c.name.toLowerCase() === m.name.toLowerCase()
+                                );
+                                if (!existing) {
+                                    state.characters.push({ ...m });
+                                }
+                            });
+                            state.batch2Migrated = true;
+                            try {
+                                localStorage.setItem('cakmak_pwa_v4', JSON.stringify(state));
+                            } catch (e) {}
+                        }
                     }
                 } catch (e) {}
             }
@@ -463,7 +518,7 @@
 
         function updateUI() {
             const satilanAdet = (state.sales || []).reduce((a, b) => a + (b.qty || 0), 0);
-            const kalanStok = (state.initialStock || 220) - satilanAdet;
+            const kalanStok = (state.initialStock || 281) - satilanAdet;
             const ciro = (state.sales || []).reduce((a, b) => a + (b.total || 0), 0);
             const ibanCiro = (state.sales || []).filter(s => s.payment === 'IBAN').reduce((a, b) => a + (b.total || 0), 0);
             const nakitCiro = (state.sales || []).filter(s => s.payment === 'NAKİT').reduce((a, b) => a + (b.total || 0), 0);
@@ -566,8 +621,9 @@
                 localStorage.removeItem('cakmak_pwa_v4');
             } catch (e) {}
             state = {
-                sermaye: 4400,
-                initialStock: 220,
+                sermaye: 6080,
+                initialStock: 281,
+                batch2Migrated: true,
                 characters: JSON.parse(JSON.stringify(DEFAULT_CHARACTERS)),
                 sales: []
             };
@@ -620,6 +676,24 @@
                 charName: charName,
                 qty: qty,
                 total: price,
+                payment: payment
+            });
+
+            saveState();
+        };
+
+        window.quickSaleAslan = function(payment) {
+            const aslanChar = (state.characters || []).find(c => c.id === 'gold-aslan' || c.name === 'Gold Aslan');
+            if (aslanChar && aslanChar.stock >= 1) {
+                aslanChar.stock -= 1;
+            }
+
+            state.sales.unshift({
+                id: Date.now().toString(),
+                date: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                charName: 'Gold Aslan',
+                qty: 1,
+                total: 100,
                 payment: payment
             });
 
